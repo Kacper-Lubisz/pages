@@ -85,11 +85,11 @@ function NotFound({ route, slug, entries }: { route: 'p' | 't'; slug: string; en
   const indexHref = route === 't' ? '/templates' : '/'
   return (
     <div className="flex min-h-screen items-start justify-center bg-slate-50 px-6 py-20 font-sans text-slate-900">
-      <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
         <div className="font-mono text-sm font-semibold text-slate-400">404</div>
         <h1 className="mt-1 text-2xl font-bold">Page not found</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
-          There’s no page at <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[13px] text-slate-800">/{route}/{slug}</code>.
+          There’s no page at <code className="rounded-sm bg-slate-100 px-1.5 py-0.5 text-[13px] text-slate-800">/{route}/{slug}</code>.
           If it’s being written right now, this tab reloads by itself as soon as the file appears.
         </p>
         {similar.length > 0 && (

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'node:path'
 
 // Static-export build for ONE plan (driven by share.mjs). The root is a generated build dir
@@ -17,7 +18,12 @@ if (!buildDir || !outDir) throw new Error('PAGE_BUILD_DIR and PAGE_OUT_DIR are r
 export default defineConfig({
   root: buildDir,
   base: './',
-  plugins: [react()],
+  // Project-bound pages can't be exported, so no project's own stylesheet is built into a bundle.
+  plugins: [react(), tailwindcss(), {
+    name: 'no-project-styles',
+    resolveId: id => (id === 'virtual:page-project-styles' ? '\0virtual:page-project-styles' : null),
+    load: id => (id === '\0virtual:page-project-styles' ? 'export default {}' : null),
+  }],
   logLevel: 'warn',
   define: { __PAGE_STATIC__: 'true' },
   resolve: {
@@ -29,7 +35,7 @@ export default defineConfig({
       '@': resolve(repo, 'apps/web/src'),
     },
   },
-  css: { postcss: here }, // .app's postcss/tailwind config (absolute content globs cover the plans)
+  css: { postcss: { plugins: [] } },
   build: {
     outDir,
     emptyOutDir: true,

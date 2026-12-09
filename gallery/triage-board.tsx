@@ -105,10 +105,10 @@ function CommentLine({ text, onSave, onDelete }: { text: string; onSave: (v: str
         <span className={`absolute -left-9 top-0.5 flex h-7 w-7 items-center justify-center rounded-lg text-[13px] font-bold ring-4 ring-white ${EV.comment.softbg} ${EV.comment.text}`}>◆</span>
         <textarea autoFocus rows={2} value={v} onChange={e => setV(e.target.value)}
           onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); onSave(v.trim()); setEditing(false) } else if (e.key === 'Escape') { e.stopPropagation(); setV(text); setEditing(false) } }}
-          className="block w-full resize-none rounded-md border border-slate-200 bg-white p-2 text-sm text-slate-700 focus:border-indigo-400 focus:outline-none" />
+          className="block w-full resize-none rounded-md border border-slate-200 bg-white p-2 text-sm text-slate-700 focus:border-indigo-400 focus:outline-hidden" />
         <div className="mt-1 flex justify-end gap-2">
-          <button onClick={() => { setV(text); setEditing(false) }} className="rounded px-2 py-0.5 text-[11px] text-slate-500 hover:bg-slate-100">Cancel</button>
-          <button onClick={() => { onSave(v.trim()); setEditing(false) }} className="rounded bg-indigo-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">Save</button>
+          <button onClick={() => { setV(text); setEditing(false) }} className="rounded-sm px-2 py-0.5 text-[11px] text-slate-500 hover:bg-slate-100">Cancel</button>
+          <button onClick={() => { onSave(v.trim()); setEditing(false) }} className="rounded-sm bg-indigo-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">Save</button>
         </div>
       </div>
     )
@@ -119,8 +119,8 @@ function CommentLine({ text, onSave, onDelete }: { text: string; onSave: (v: str
       <div className="flex items-start gap-2">
         <span className="flex-1 whitespace-pre-line text-[14px] leading-relaxed text-slate-700">{text}</span>
         <span className="shrink-0 opacity-0 transition group-hover:opacity-100">
-          <button onClick={() => setEditing(true)} title="Edit" className="rounded px-1 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700">✎</button>
-          <button onClick={onDelete} title="Delete" className="rounded px-1 text-xs text-slate-300 hover:bg-red-50 hover:text-red-500">✕</button>
+          <button onClick={() => setEditing(true)} title="Edit" className="rounded-sm px-1 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700">✎</button>
+          <button onClick={onDelete} title="Delete" className="rounded-sm px-1 text-xs text-slate-300 hover:bg-red-50 hover:text-red-500">✕</button>
         </span>
       </div>
     </div>
@@ -141,7 +141,7 @@ function Composer({ item, decision, draft, boxRef, onToggle, onDraft, onAdd, onR
           <button key={k} onClick={() => onToggle(k)} title={`hotkey ${DEC[k].hint}`}
             className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition ${decision === k ? DEC[k].solid + ' border-transparent' : 'border-slate-300 text-slate-500 hover:bg-slate-50'}`}>
             {DEC[k].label}
-            <kbd className={`rounded px-1 font-mono text-[9px] font-bold leading-[1.4] ${decision === k ? 'bg-white/25 text-white' : 'border border-slate-300 bg-slate-50 text-slate-400'}`}>{DEC[k].hint}</kbd>
+            <kbd className={`rounded-sm px-1 font-mono text-[9px] font-bold leading-[1.4] ${decision === k ? 'bg-white/25 text-white' : 'border border-slate-300 bg-slate-50 text-slate-400'}`}>{DEC[k].hint}</kbd>
           </button>
         ))}
         <span className="ml-auto flex items-center gap-2">
@@ -151,7 +151,7 @@ function Composer({ item, decision, draft, boxRef, onToggle, onDraft, onAdd, onR
       </div>
       <textarea ref={boxRef} rows={2} value={draft} onChange={e => onDraft(e.target.value)}
         placeholder="reply…  (Ctrl+Enter = Go & next · Alt+Enter = Defer · Ctrl+Shift+Enter = No-go)"
-        className="mt-2 block w-full resize-none rounded-md border border-slate-200 bg-white p-2 text-sm text-slate-700 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none" />
+        className="mt-2 block w-full resize-none rounded-md border border-slate-200 bg-white p-2 text-sm text-slate-700 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-hidden" />
       <div className="mt-1 flex justify-end"><button onClick={onAdd} disabled={!draft.trim()} className="rounded-md bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-40">Add comment ▸</button></div>
     </div>
   )
@@ -190,7 +190,7 @@ function ThreadCard({ item, decision, comments, agentReplies, resolved, draft, f
   ].sort((a, b) => a.order - b.order)
 
   return (
-    <div ref={cardRef} id={item.id} className={`scroll-mt-8 rounded-2xl border p-5 shadow-sm transition ${focused ? 'ring-2 ring-indigo-400 ring-offset-2' : ''} ${decision === 'go' ? 'border-green-200 bg-green-50/25' : decision === 'nogo' ? 'border-slate-200 bg-slate-50/50' : decision === 'defer' ? 'border-amber-200 bg-amber-50/20' : 'border-slate-200 bg-white'}`}>
+    <div ref={cardRef} id={item.id} className={`scroll-mt-8 rounded-2xl border p-5 shadow-xs transition ${focused ? 'ring-2 ring-indigo-400 ring-offset-2' : ''} ${decision === 'go' ? 'border-green-200 bg-green-50/25' : decision === 'nogo' ? 'border-slate-200 bg-slate-50/50' : decision === 'defer' ? 'border-amber-200 bg-amber-50/20' : 'border-slate-200 bg-white'}`}>
       <div className="mb-4 flex flex-wrap items-baseline gap-x-2 border-b border-slate-100 pb-3">
         <span className="font-mono text-xs font-semibold text-slate-400">{item.id}</span>
         <span className="text-base font-semibold text-slate-900">{item.title}</span>
@@ -220,17 +220,17 @@ function LeftBar({ items, decisions, resolved, tally, decided, round, onJump, on
   return (
     <div
       style={{ position: 'fixed', bottom: 20, left: 16, width: 224, maxHeight: 'calc(100vh - 40px)', zIndex: 30 }}
-      className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-lg backdrop-blur"
+      className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-lg backdrop-blur-sm"
     >
       <div className="border-b border-slate-100 p-3">
         <div className="flex items-center justify-between text-sm"><span className="font-semibold text-slate-900">{decided}/{items.length} decided</span><span className="text-[11px] text-slate-400">{tally.undecided} open</span></div>
         <div className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-slate-200"><div className="bg-green-500" style={{ width: `${(tally.go / items.length) * 100}%` }} /><div className="bg-amber-400" style={{ width: `${(tally.defer / items.length) * 100}%` }} /><div className="bg-red-500" style={{ width: `${(tally.nogo / items.length) * 100}%` }} /></div>
         <div className="mt-2 flex items-center gap-2 text-[11px]"><span className="text-green-700">● {tally.go}</span><span className="text-amber-700">● {tally.defer}</span><span className="text-red-600">● {tally.nogo}</span>
-          <button onClick={onAcceptAll} className="ml-auto rounded border border-slate-300 px-1.5 py-0.5 font-medium text-slate-600 hover:bg-slate-50">Accept recs</button>
+          <button onClick={onAcceptAll} className="ml-auto rounded-sm border border-slate-300 px-1.5 py-0.5 font-medium text-slate-600 hover:bg-slate-50">Accept recs</button>
         </div>
         <div className="mt-2 flex gap-1.5">
-          <button onClick={() => onRound('go')} className={`flex-1 rounded border px-2 py-1 text-xs font-semibold ${round === 'go' ? 'border-green-600 bg-green-600 text-white' : 'border-green-300 text-green-700 hover:bg-green-50'}`}>✓ GO</button>
-          <button onClick={() => onRound('hold')} className={`flex-1 rounded border px-2 py-1 text-xs font-semibold ${round === 'hold' ? 'border-slate-600 bg-slate-700 text-white' : 'border-slate-300 text-slate-600 hover:bg-slate-50'}`}>✕ HOLD</button>
+          <button onClick={() => onRound('go')} className={`flex-1 rounded-sm border px-2 py-1 text-xs font-semibold ${round === 'go' ? 'border-green-600 bg-green-600 text-white' : 'border-green-300 text-green-700 hover:bg-green-50'}`}>✓ GO</button>
+          <button onClick={() => onRound('hold')} className={`flex-1 rounded-sm border px-2 py-1 text-xs font-semibold ${round === 'hold' ? 'border-slate-600 bg-slate-700 text-white' : 'border-slate-300 text-slate-600 hover:bg-slate-50'}`}>✕ HOLD</button>
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-1.5">
@@ -248,7 +248,7 @@ function LeftBar({ items, decisions, resolved, tally, decided, round, onJump, on
       <div className="border-t border-slate-100 p-2.5">
         <div className="mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Keyboard · comment-first</div>
         <dl className="space-y-0.5">
-          {HOTKEYS.map(([k, d]) => <div key={k} className="flex items-center justify-between gap-2"><kbd className="whitespace-nowrap rounded border border-slate-300 bg-slate-50 px-1 py-0.5 font-mono text-[9px] text-slate-600">{k}</kbd><span className="text-right text-[10px] text-slate-400">{d}</span></div>)}
+          {HOTKEYS.map(([k, d]) => <div key={k} className="flex items-center justify-between gap-2"><kbd className="whitespace-nowrap rounded-sm border border-slate-300 bg-slate-50 px-1 py-0.5 font-mono text-[9px] text-slate-600">{k}</kbd><span className="text-right text-[10px] text-slate-400">{d}</span></div>)}
         </dl>
       </div>
     </div>
@@ -310,7 +310,7 @@ export function TriageBoard({ slug, items, plansSlug }: { slug: string; items: I
     const fid = focusedId ?? ids[0]
     if (action.kind === 'decide') decideAndAdvance(fid, action.decision)
     else if (action.kind === 'move') { const nid = neighbor(ids, focusedId, action.dir); if (nid) { setFocusedId(nid); scrollToCard(nid); requestAnimationFrame(() => focusBox(nid)) } }
-    else if (action.kind === 'blur') el?.blur()
+    else if (action.kind === 'blur-sm') el?.blur()
     else if (action.kind === 'commitAdvance') { commitDraft(fid); advance(fid, decisions) }
   }
   useEffect(() => { const on = (e: KeyboardEvent) => handlerRef.current(e); window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on) }, [])
@@ -322,10 +322,10 @@ export function TriageBoard({ slug, items, plansSlug }: { slug: string; items: I
     <div>
       {wide && <LeftBar items={items} decisions={decisions} resolved={resolved} tally={tally} decided={decided} round={state.round} onJump={jump} onAcceptAll={acceptAll} onRound={setRound} />}
       {/* narrow-screen fallback header (the left bar carries this on wide screens) */}
-      {!wide && <div className="mb-6 rounded-xl border border-slate-200 bg-white p-3 text-sm shadow-sm">
+      {!wide && <div className="mb-6 rounded-xl border border-slate-200 bg-white p-3 text-sm shadow-xs">
         <span className="font-semibold text-slate-900">{decided}/{items.length} decided</span>
         <span className="ml-3 text-green-700">● {tally.go}</span><span className="ml-2 text-amber-700">● {tally.defer}</span><span className="ml-2 text-red-600">● {tally.nogo}</span><span className="ml-2 text-slate-400">○ {tally.undecided}</span>
-        <button onClick={acceptAll} className="ml-3 rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-600">Accept recs</button>
+        <button onClick={acceptAll} className="ml-3 rounded-sm border border-slate-300 px-2 py-0.5 text-xs text-slate-600">Accept recs</button>
       </div>}
       <div className="space-y-4">
         {items.map(it => (

@@ -16,14 +16,23 @@ node ~/.claude/skills/pages/bootstrap.mjs        # → ~/projects/notes/pages/{.
 
 1. **Node.js** (for the daemon CLI and the Vite build).
 2. **The daemon's runtime deps must be resolvable** — `vite`, `@vitejs/plugin-react`,
-   `tailwindcss` (v3 — the shipped postcss config is v3), `postcss`, `autoprefixer`, `react`,
-   `react-dom`. Because `~/projects` is not a JS project (no `node_modules`), the store uses a
+   `tailwindcss` 4 with `@tailwindcss/vite`, `postcss` (only for compiling Tailwind 3 `scope`
+   presets, which use the project's own `tailwindcss` 3), `react`, `react-dom`, plus
+   `@playwright/test` for the render gate. Because `~/projects` is not a JS project (no `node_modules`), the store uses a
    **self-contained** install under `.app/node_modules`. The `.app` ships a `package.json` with
    these versions pinned exactly, so `bun` (not yarn/npm — consistent with the monorepo) installs
    a known-good set. Install it once:
    ```
    cd ~/projects/notes/pages/.app && bun install
    ```
+   After a `package.json` change (bootstrap copies it into `.app/`), run `bun install` there again,
+   then restart the daemon.
+3. **Chromium for the render gate** (`verify.mjs`). Install Playwright's Chromium once, from the
+   store's install so its version matches `@playwright/test`:
+   ```
+   cd ~/projects/notes/pages/.app && bunx playwright install chromium
+   ```
+   Without it `verify.mjs` skips with a warning instead of checking the page.
    `depsReady()` also falls back to a repo's own `node_modules/.bin/vite` for a legacy project-local
    store. `preflight` reports `ready: false` (with a pointer here) when neither resolves; `ready:
    true` once one does.
@@ -56,7 +65,9 @@ covers most use.
 A page bound to a project (living in `~/projects/notes/pages/<project>/`) can import that project's
 real source components. The coupling lives in the **project registry**
 `~/projects/notes/pages/.config/projects.json` — one entry per project mapping its name to
-`{ root, aliases, tailwindContent }` (see SKILL.md → *Project binding*). A Vite plugin resolves the
+`{ root, aliases, tailwindContent, styles, scope, extends }` (see SKILL.md → *Project binding*). A
+project with `styles` (its own Tailwind 4 stylesheet) or `scope` (a Tailwind 3 preset) needs its own
+dependencies installed under `root`, since its Tailwind and CSS imports resolve from there. A Vite plugin resolves the
 aliases per importing page, so one daemon serves pages bound to many projects. A missing/incorrect
 entry just means those imports don't resolve or their classes aren't generated — it isn't fatal to
 authoring plain (project-agnostic) pages, which need no registry entry at all.

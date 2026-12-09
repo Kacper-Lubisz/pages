@@ -103,19 +103,55 @@ source components** (`~/…` / `@/…`) or show a live `<PrStatus>`, bind it to 
                    "tailwindContent": ["apps/frontend/src/**/*.{ts,tsx}"] } }
    ```
    `aliases` maps the project's import prefixes to sub-paths of `root`; `tailwindContent` are that
-   project's Tailwind globs (unioned into the daemon's JIT scan so imported classes generate).
+   project's source globs, added to the daemon's own Tailwind scan so the classes its components use
+   generate. Use it only for components written against stock Tailwind; a project with its own
+   theme uses `styles` (Tailwind 4) or `scope` (a Tailwind 3 preset), below.
 3. A Vite plugin resolves those aliases **per importing page** (keyed off the subdir), so one daemon
    serves pages bound to many different projects. Adding a new project = one registry entry + restart.
 
-4. **A project with its own Tailwind theme** (a design system such as Nous' Glow) adds a `scope`
+4. **A Tailwind 4 project with its own stylesheet** (Atlas: `@import "tailwindcss"`, `@theme`
+   tokens, shadcn components) adds `styles`, with paths relative to `root`:
+   ```json
+   "atlas": { "root": "/Users/kacper/projects/atlas",
+              "aliases": { "#": "src" },
+              "styles": { "css": "src/styles/globals.css", "sources": ["src"] } }
+   ```
+   The daemon compiles that stylesheet as written (with `@source` for `sources`, default `["src"]`,
+   and the store's `<project>/` folder) and serves it only as a string. `<ProjectScope
+   project="<project>">` renders its children into a **shadow root** and adopts the stylesheet
+   there, so the project's `:root` tokens, preflight, `body` and heading styles never touch the page,
+   and the page's styles (and its dark remap) never touch the components. The stylesheet loads when
+   a `ProjectScope` mounts, so other pages never fetch it. Inside the scope:
+   - `:root` and `body` rules apply to the scope's root element and `html` rules to the shadow
+     host, so the project's base font size, colours and background apply in the box.
+   - The page's dark mode sets `dark` on the scope root, so `.dark` tokens and `dark:` variants
+     follow the page's theme toggle.
+   - Your own classes in the scope use the project's theme (Atlas's `text-sm` is 12px there).
+   - Limits: Radix/base-ui portals (dialogs, popovers, tooltips, menus) mount on `document.body`,
+     outside the shadow root, so they render unstyled; show their content inline instead. Web fonts
+     the project loads from its HTML (Atlas's Google Fonts link) aren't loaded; locally installed
+     fonts still apply.
+   - The project needs its dependencies installed (`node_modules/tailwindcss` under `root`), or
+     the daemon skips its styles with a warning.
+
+   **To preview a branch or worktree**, add an entry that `extends` the project and overrides `root`,
+   and put the page in that entry's folder, passing the same name to `ProjectScope`:
+   ```json
+   "atlas-preview": { "extends": "atlas", "root": "/Users/kacper/projects/atlas/.worktrees/pages-preview" }
+   ```
+   (`~/projects/notes/pages/atlas-preview/<slug>.page.tsx` with `<ProjectScope project="atlas-preview">`.)
+   Restart the daemon after editing the registry. `atlas/pages-tw4-check` is a working example.
+
+5. **A project with a Tailwind 3 theme preset** (a design system such as Nous' Glow) adds a `scope`
    to its entry, with paths relative to `root`:
    ```json
    "scope": { "tailwindPreset": "packages/glow/tailwind-preset.js",
               "content": ["packages/glow/src/**/*.{ts,tsx}"],
               "css": ["packages/glow/fonts.css"] }
    ```
-   The daemon compiles a **separate** Tailwind build of that preset (preflight off, every utility
-   prefixed with `.page-scope-<project>`) to `.app/src/generated/<project>.scope.css`. It runs
+   The daemon compiles a **separate** Tailwind 3 build of that preset, using the project's own
+   `tailwindcss` (preflight off, every utility prefixed with `.page-scope-<project>`, v3's `--tw-*`
+   defaults set inside the scope) to `.app/src/generated/<project>.scope.css`. It runs
    outside the page PostCSS pipeline, so it never changes the default page styles, and it recompiles
    when the scope's sources or the store's `<project>/` folder change. Wrap the real components in
    `<ProjectScope project="<project>">` from `@page`. Inside the scope the project's tokens work in
@@ -170,6 +206,18 @@ prop:
 That reveals the progress bar and turns every `<Tasks>` list into checkboxes. Mark items
 `{ text: '…', done: true }` as you finish them; `<Page>` aggregates `done/total` across all
 `<Tasks>` automatically. The daemon hot-reloads — the user just sees it update.
+
+## Tailwind 4
+
+Pages are styled with **Tailwind 4** (`@tailwindcss/vite`; the theme and sources are in
+`app/src/index.css`, CSS-first, no `tailwind.config`). Write v4 class names: `shadow-xs` (v3's
+`shadow-sm`), `rounded-xs` (v3's `rounded-sm`), `outline-hidden`, `shrink-0`, `bg-(--token)` for a
+CSS variable, and any integer opacity (`bg-red-600/12`). An explicit `leading-*` now beats a
+responsive `text-*` size's own line-height. To keep older pages unchanged, `index.css` keeps four v3
+defaults: the gray-200 default border colour, placeholder colour and button pointer cursor (all from
+the official upgrade guide), a bare `ring` of 3px blue-500/50, and v3's absolute line-heights for
+`text-xs`…`text-4xl` (so a `text-[13px]` child of `text-sm` keeps a 20px line). Older pages that still
+use v3 names (`shadow-sm`, `rounded-sm`, `blur-sm`) get v4's one-step-larger value.
 
 ## The `@page` primitive library
 
@@ -383,8 +431,11 @@ primitive to `page-ui.tsx` (in the skill) rather than hand-rolling it in a page.
   on skill load. `status` prints JSON + exit code (0 up / 1 down). `down` stops it.
 - **`bootstrap.mjs [repo]`** — push the skill's infra into a project's `notes/pages/`. Run after
   editing the skill to refresh a live project without a daemon restart.
-- **`verify.mjs <slug>`** — render gate: ensures the daemon, loads `/p/<slug>` headless, fails on
-  any page/console error or an empty render. Run it before reporting a page done.
+- **`verify.mjs <slug>`** — render gate: ensures the daemon, loads `/p/<slug>` (or `/t/<slug>` for
+  a gallery template) headless in Playwright's Chromium, fails on any page/console error or an empty
+  render. Errors from *another* page that fails to import are ignored (the index loads every page
+  module). It doesn't look inside a `ProjectScope` shadow root, so check those by eye or with
+  Playwright locators. Run it before reporting a page done.
 - **`share.mjs <cmd>`** — the Share pipeline CLI (below).
 
 ## Sharing (publish a page beyond localhost)

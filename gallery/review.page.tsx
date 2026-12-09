@@ -63,7 +63,7 @@ export default function ReviewGallery() {
           <em>read → g/d/n → read → g/d/n</em> rhythm. Press <code>?</code> for the cheatsheet.
         </P>
         <KvTable rows={[
-          { from: 'j / k · ↓ / ↑', note: 'Move the focus ring down / up through the visible (filtered) items.' },
+          { from: 'j / k · ↓ / ↑', note: 'Move the focus ring-3 down / up through the visible (filtered) items.' },
           { from: 'g / d / n', note: 'Go / Defer / No-go the focused item, then jump focus to the next undecided one.' },
           { from: '⌘/Ctrl+G/D/N', note: 'Decide from INSIDE a note — the key flow: mark the current item, advance, and focus the next note, all without leaving the field.' },
           { from: 'e', note: 'Edit the focused item’s note. Plain shortcuts suspend while you type; Esc (or ⌘/Ctrl+Enter) returns.' },

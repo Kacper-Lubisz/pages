@@ -166,7 +166,7 @@ const CASES: FlowCase[] = [
 /* ── screens: live JSX here; a real page usually returns an <img> of a captured screenshot ── */
 function MiniScreen({ title, lines, tone }: { title: string; lines: string[]; tone: 'new' | 'old' }) {
   return (
-    <div className={`flex aspect-[390/844] w-full flex-col gap-1.5 rounded-xl border p-2.5 text-[9.5px] leading-snug ${tone === 'new' ? 'border-blue-200 bg-blue-50/40' : 'border-slate-200 bg-white'}`}>
+    <div className={`flex aspect-390/844 w-full flex-col gap-1.5 rounded-xl border p-2.5 text-[9.5px] leading-snug ${tone === 'new' ? 'border-blue-200 bg-blue-50/40' : 'border-slate-200 bg-white'}`}>
       <div className="text-[11px] font-bold text-slate-900">{title}</div>
       {lines.map(line => (
         <div key={line} className="rounded-md border border-slate-200 bg-white px-1.5 py-1 text-slate-600">{line}</div>

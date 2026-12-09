@@ -358,11 +358,11 @@ const DiagramBox = memo(function DiagramBox({ box, side, rect, view, isSelected,
       aria-current={isPlaying ? 'step' : undefined}
       onClick={() => onSelect(box.id)}
       style={{ left: rect.left, top: rect.top, width: NODE_WIDTH_PX, height: NODE_HEIGHT_PX }}
-      className={`absolute z-10 flex flex-col items-start overflow-hidden rounded-lg border px-1.5 py-1 text-left text-[10.5px] leading-tight shadow-sm hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 motion-safe:transition-shadow ${tone} ${emphasis}`}
+      className={`absolute z-10 flex flex-col items-start overflow-hidden rounded-lg border px-1.5 py-1 text-left text-[10.5px] leading-tight shadow-xs hover:shadow-sm focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 motion-safe:transition-shadow ${tone} ${emphasis}`}
     >
       <span className="flex items-center gap-1 font-mono text-[9px] font-bold">
         <span className="opacity-60">{box.id}</span>
-        {isNotAsked && <span className="rounded bg-amber-200/70 px-1 font-sans uppercase tracking-wide text-amber-900">not asked</span>}
+        {isNotAsked && <span className="rounded-sm bg-amber-200/70 px-1 font-sans uppercase tracking-wide text-amber-900">not asked</span>}
       </span>
       <span className="line-clamp-2 font-medium">{side.title}</span>
       {isAsked && (
@@ -494,7 +494,7 @@ function CasePicker({ caseId, onPick, onPreview }: { caseId: string; onPick: (id
                 onClick={() => onPick(flowCase.id)}
                 onPointerEnter={() => onPreview(flowCase.id)}
                 onFocus={() => onPreview(flowCase.id)}
-                className={`rounded-full border px-2.5 py-0.5 text-[12px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                className={`rounded-full border px-2.5 py-0.5 text-[12px] font-medium focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                   flowCase.id === caseId ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-blue-400'
                 }`}
               >
@@ -564,7 +564,7 @@ function CaseVideo({ player, flowCase }: { player: Player; flowCase: FlowCase })
   const { recording, markIndex, source, isReady } = player
   if (!recording) {
     return (
-      <div className="flex aspect-[390/844] w-full items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-[12px] text-slate-500">
+      <div className="flex aspect-390/844 w-full items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-[12px] text-slate-500">
         No recording for this case yet.
       </div>
     )
@@ -572,10 +572,10 @@ function CaseVideo({ player, flowCase }: { player: Player; flowCase: FlowCase })
   const mark = markIndex === null ? null : recording.marks[markIndex]
   const lastIndex = recording.marks.length - 1
   const controlClass =
-    'flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[12px] font-semibold text-slate-700 hover:border-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-40'
+    'flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[12px] font-semibold text-slate-700 hover:border-blue-400 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-40'
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative aspect-[390/844] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+      <div className="relative aspect-390/844 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
         {source.status === 'ready' && (
           <video
             key={flowCase.id}
@@ -621,7 +621,7 @@ function CaseVideo({ player, flowCase }: { player: Player; flowCase: FlowCase })
               type="button"
               aria-current={index === markIndex ? 'step' : undefined}
               onClick={() => player.jumpToMark(index)}
-              className={`flex w-full items-baseline gap-1.5 rounded px-1.5 py-0.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${index === markIndex ? 'bg-blue-50 text-blue-950' : 'text-slate-600 hover:bg-slate-50'}`}
+              className={`flex w-full items-baseline gap-1.5 rounded-sm px-1.5 py-0.5 text-left focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-blue-600 ${index === markIndex ? 'bg-blue-50 text-blue-950' : 'text-slate-600 hover:bg-slate-50'}`}
             >
               <span className="w-8 shrink-0 font-mono text-slate-400">{formatSeconds(item.tMs)}</span>
               <span className="w-7 shrink-0 font-mono font-semibold">{item.box}</span>
@@ -651,7 +651,7 @@ function ShotFigure({ box, version, flowCase }: { box: FlowBox; version: Version
   return (
     <figure className="m-0 shrink-0" style={{ width: SHOT_WIDTH_PX }}>
       {screen ?? (
-        <div className="flex aspect-[390/844] w-full items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-[11.5px] text-slate-500">
+        <div className="flex aspect-390/844 w-full items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-[11.5px] text-slate-500">
           {box[version]?.isLogic ? 'Not a screen.' : 'No screenshot yet.'}
         </div>
       )}
@@ -701,7 +701,7 @@ function SideDetail({ box, version, flowCase, view, onSelect }: { box: FlowBox; 
                       key={target}
                       type="button"
                       onClick={() => onSelect(target)}
-                      className="rounded border border-blue-200 bg-blue-50 px-1 py-px text-[10.5px] font-semibold text-blue-700 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+                      className="rounded-sm border border-blue-200 bg-blue-50 px-1 py-px text-[10.5px] font-semibold text-blue-700 hover:bg-blue-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-blue-600"
                     >
                       → <span className="font-mono">{target}</span> {model.boxById.get(target)?.[version]?.title}
                     </button>
@@ -744,7 +744,7 @@ function BoxDetail({ box, flowCase, views, onSelect }: { box: FlowBox; flowCase:
   return (
     <div ref={panelRef} className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="rounded bg-slate-900 px-1.5 py-px font-mono text-[11px] font-semibold text-white">{box.id}</span>
+        <span className="rounded-sm bg-slate-900 px-1.5 py-px font-mono text-[11px] font-semibold text-white">{box.id}</span>
         <span className="text-[16px] font-semibold text-slate-900">{(box.after ?? box.before)?.title}</span>
         <Pill tone={CHANGE_PILL[change.tag].tone}>{CHANGE_PILL[change.tag].label}</Pill>
         <span className="text-[13px] text-slate-600">{change.reason}</span>
@@ -763,17 +763,17 @@ function Legend({ hasRecordings }: { hasRecordings: boolean }) {
   return (
     <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-600">
       <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded border border-blue-600 bg-blue-50" /> this case’s path; the number is the order they meet it
+        <span className="size-2.5 rounded-sm border border-blue-600 bg-blue-50" /> this case’s path; the number is the order they meet it
       </span>
       <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded border border-dashed border-amber-500 bg-amber-50" /> on the path but not asked
+        <span className="size-2.5 rounded-sm border border-dashed border-amber-500 bg-amber-50" /> on the path but not asked
       </span>
       <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded border border-slate-200 bg-white" /> not on this path
+        <span className="size-2.5 rounded-sm border border-slate-200 bg-white" /> not on this path
       </span>
       {hasRecordings && (
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded ring-2 ring-blue-500 ring-offset-1" /> where the video is
+          <span className="size-2.5 rounded-sm ring-2 ring-blue-500 ring-offset-1" /> where the video is
         </span>
       )}
       <span className="flex items-center gap-1.5">

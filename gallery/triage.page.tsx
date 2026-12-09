@@ -103,11 +103,11 @@ export default function TriageTemplate() {
         <P>
           You're in the <strong>comment-first flow</strong>: your cursor lives in a thread's reply box.
           Type, then{' '}
-          <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-mono text-[11px]">Ctrl+Enter</kbd>{' '}
+          <kbd className="rounded-sm border border-slate-300 bg-slate-50 px-1 font-mono text-[11px]">Ctrl+Enter</kbd>{' '}
           marks Go and jumps to the next undecided item;{' '}
-          <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-mono text-[11px]">Ctrl+Shift+Enter</kbd>{' '}
+          <kbd className="rounded-sm border border-slate-300 bg-slate-50 px-1 font-mono text-[11px]">Ctrl+Shift+Enter</kbd>{' '}
           = No-go,{' '}
-          <kbd className="rounded border border-slate-300 bg-slate-50 px-1 font-mono text-[11px]">Alt+Enter</kbd>{' '}
+          <kbd className="rounded-sm border border-slate-300 bg-slate-50 px-1 font-mono text-[11px]">Alt+Enter</kbd>{' '}
           = Defer. The decision buttons show these hotkeys. The <strong>bottom-left bar</strong> carries
           the status, progress, a click-to-jump item list, and the key legend. Reply again anytime — the
           box is always at the foot of the thread. <strong>Resolve</strong> collapses a thread to one line.

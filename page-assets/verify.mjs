@@ -32,7 +32,17 @@ const browser = await chromium.launch()
 const page = await browser.newPage()
 const problems = []
 page.on('pageerror', e => problems.push('PAGE ERROR: ' + (e.stack || e.message || String(e)).split('\n')[0]))
-page.on('console', m => { if (m.type() === 'error') { const t = m.text(); if (!IGNORE.some(s => t.includes(s))) problems.push('CONSOLE: ' + t.slice(0, 200)) } })
+// The index loads every page module, so another page that fails to import logs here too; main.tsx
+// isolates it to that page, so it isn't this page's failure.
+const pageFiles = text => text.match(/[\w./-]+\.(?:page|plan)\.tsx/g) || []
+const isOwnFile = file => [`/${slug}.page.tsx`, `/${slug}.plan.tsx`].some(end => `/${file}`.endsWith(end))
+const isOtherPage = text => pageFiles(text).length > 0 && !pageFiles(text).some(isOwnFile)
+page.on('console', m => {
+  if (m.type() !== 'error') return
+  const t = m.text()
+  if (IGNORE.some(s => t.includes(s)) || isOtherPage(`${t} ${m.location().url || ''}`)) return
+  problems.push('CONSOLE: ' + t.slice(0, 200))
+})
 page.on('requestfailed', r => {
   const u = r.url()
   // Aborted requests are a teardown artifact (in-flight existence-probes cancelled when the page
@@ -41,15 +51,12 @@ page.on('requestfailed', r => {
   if (!u.startsWith('data:') && !IGNORE.some(s => u.includes(s))) problems.push('REQUEST FAILED: ' + u.slice(0, 120))
 })
 
-// try /p/<slug> (plans) then /t/<slug> (templates)
-const rendered = async route => {
-  await page.goto(`http://127.0.0.1:${PORT}/${route}/${slug}`, { waitUntil: 'load' })
-  await page.waitForTimeout(2500) // let the React tree + any animation settle
-  return page.evaluate(() => !!document.querySelector('h1') && document.body.innerText.trim().length > 20)
-}
-let ok = await rendered('p')
-if (!ok) ok = await rendered('t')
-if (!ok) problems.push(`plan rendered nothing (compile/runtime failure, or wrong slug "${slug}"?)`)
+// A page is served at /p/<slug>, a template at /t/<slug>; the daemon answers 404 for a slug with no file.
+const route = (await fetch(`http://127.0.0.1:${PORT}/p/${slug}`, { method: 'HEAD' })).status === 404 ? 't' : 'p'
+await page.goto(`http://127.0.0.1:${PORT}/${route}/${slug}`, { waitUntil: 'load' })
+await page.waitForTimeout(2500) // let the React tree + any animation settle
+const ok = await page.evaluate(() => !!document.querySelector('h1') && document.body.innerText.trim().length > 20 && !document.title.startsWith('Page not found'))
+if (!ok) problems.push(`page rendered nothing (compile/runtime failure, or wrong slug "${slug}"?)`)
 await browser.close()
 
 if (problems.length) {
@@ -57,4 +64,4 @@ if (problems.length) {
   for (const p of problems) console.error('  • ' + p)
   process.exit(1)
 }
-console.log(`✓ VERIFY PASSED — /p/${slug} renders clean, no page errors.`)
+console.log(`✓ VERIFY PASSED — /${route}/${slug} renders clean, no page errors.`)

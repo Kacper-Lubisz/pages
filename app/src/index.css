@@ -1,6 +1,52 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss' source(none);
+/* Registered projects' `tailwindContent` globs, written by vite.config.mjs. */
+@import './generated/sources.css';
+/* Pages live outside the Vite root (.app), so automatic source detection would miss them. */
+@source '../index.html';
+@source './**/*.{ts,tsx}';
+@source '../../*.{page,plan}.tsx';
+@source '../../templates/*.page.tsx';
+@source '../../*/*.{ts,tsx}';
+@source '../../*/*-assets/*.{ts,tsx}';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: JetBrains Mono, ui-monospace, SFMono-Regular, monospace;
+  /* v3's bare `ring`, kept so older pages that use it look the same. */
+  --default-ring-width: 3px;
+  --default-ring-color: color-mix(in oklab, var(--color-blue-500) 50%, transparent);
+  /* v3's absolute line-heights. v4's are ratios, which a child with an arbitrary size such as
+     text-[13px] inherits and rescales, so most pages would shift by a pixel or two per line. */
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+}
+
+/* v3 defaults that v4's preflight dropped, from the official upgrade guide. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 /* ---- theme ------------------------------------------------------------
    Pages are AUTHORED light-only (standard Tailwind classes, no dark: variants needed).
@@ -27,9 +73,9 @@ html.dark .bg-slate-200 { background-color: #334155; }
 html.dark .border-slate-100 { border-color: #1c2941; }
 html.dark .border-slate-200 { border-color: #2b3a55; }
 html.dark .border-slate-300, html.dark .hover\:border-slate-300:hover { border-color: #3e5070; }
-html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #2b3a55; }
-html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1c2941; }
-html.dark .shadow-sm, html.dark .shadow, html.dark .shadow-md, html.dark .shadow-lg { --tw-shadow-color: rgb(0 0 0 / 0.5); --tw-shadow: var(--tw-shadow-colored); }
+html.dark .divide-slate-200 > :not(:last-child) { border-color: #2b3a55; }
+html.dark .divide-slate-100 > :not(:last-child) { border-color: #1c2941; }
+html.dark .shadow-xs, html.dark .shadow-sm, html.dark .shadow, html.dark .shadow-md, html.dark .shadow-lg { --tw-shadow-color: rgb(0 0 0 / 0.5); }
 
 /* -- dark remap: accent tones (soft backgrounds become translucent tints; deep texts lighten) -- */
 html.dark .text-blue-700 { color: #7cb0fb; }

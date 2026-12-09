@@ -18,7 +18,7 @@
 // page-server runs this automatically before starting the daemon (when it's down), so a
 // daemon (re)start always refreshes the store's infra from the skill. Run it by hand to
 // seed a fresh store, or after editing the skill, without waiting for a restart.
-import { cpSync, mkdirSync, existsSync, readdirSync, symlinkSync } from 'node:fs'
+import { cpSync, mkdirSync, existsSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
 import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
@@ -46,6 +46,8 @@ function sync(srcDir, destDir, filter) {
 }
 
 sync(join(skill, 'app'), join(plans, '.app'))
+// sync never prunes, so files the skill has dropped are removed by name.
+for (const f of ['.app/tailwind.config.cjs', '.app/postcss.config.cjs']) rmSync(join(plans, f), { force: true })
 sync(join(skill, 'page-assets'), join(plans, '.page-assets'), f => f.endsWith('.mjs'))
 // Gallery ships template pages (*.page.tsx) plus the support modules some templates import as
 // siblings (e.g. the triage board `triage-board.tsx` + its `triage-hotkeys.mjs` keyboard logic).
