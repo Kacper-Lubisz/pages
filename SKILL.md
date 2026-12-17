@@ -296,6 +296,17 @@ Import what you use: `import { Page, Section, P, ... } from '@page'`. (Legacy al
   The full-size worked example (32 screens, 29 cases, 169 screenshots, 30 synced recordings, and the
   Playwright capture script that produces them) is the local `licence-scan-testing` page in the
   store (`licence-scan-testing-assets/screenFlow.tsx` and `capture/capture-flow.mjs`).
+
+  **Recording videos without glitches.** While a Playwright context has `recordVideo` on, any
+  screenshot that rescales or clips (`page.screenshot()`, `fullPage`, or CDP `captureScreenshot`
+  with a `clip`) makes Chrome redraw the page at another scale for a moment, and the video shows a
+  zoom. It is easy to miss: it only lands in the video on busy screens (confetti, animations). While
+  recording, take stills with a plain CDP capture of the viewport:
+  `cdp.send("Page.captureScreenshot", { format: "png" })` on `context.newCDPSession(page)`. The
+  still comes out at 1x (the recording holds the page at 1x), which is enough for a phone frame. Take
+  full-page stills in a separate run without video. Check every video before you use it:
+  `python3 -I page-assets/find-glitches.py <video.webm>` lists frames that jump away and snap back
+  within a second, and exits 1 if any jump is bigger than a dropdown opening (40).
 - **`<ReviewStream slug messages>`** + **`usePageState(slug, initial)`** — an **interactive,
   file-backed decision board**; state persists via `/api/state/<slug>`. **Set `slug` to the page's
   own slug.** See `/t/review`. (Read-only in shared static snapshots.)
